@@ -1,0 +1,6 @@
+LIBLOG {
+    global:
+        gnm_anchor;
+    local:
+        *;
+};
