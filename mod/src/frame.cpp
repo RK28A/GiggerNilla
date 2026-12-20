@@ -10,7 +10,7 @@ namespace {
 using Fn = void (*)(void*, void*, void*, void*, void*, void*, void*, void*);
 
 void (*callback)();
-thread_local bool inside = false;
+bool inside = false;
 
 void run() {
     if (inside || !callback) return;

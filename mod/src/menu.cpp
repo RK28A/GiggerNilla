@@ -54,7 +54,7 @@ bool build() {
         rows[i].transform.set(transform);
         rows[i].label.set(label);
     }
-    LOGI("menu construit: %zu lignes", rows.size());
+    LOGI("menu construit: %d lignes", static_cast<int>(rows.size()));
     return true;
 }
 

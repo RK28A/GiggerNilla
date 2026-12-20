@@ -16,7 +16,13 @@ cmake -S mod -B build/mod \
     -DCMAKE_BUILD_TYPE=Release
 cmake --build build/mod -j
 
+cmake -S mod -B build/win \
+    -DCMAKE_TOOLCHAIN_FILE="$PWD/mod/mingw.cmake" \
+    -DCMAKE_BUILD_TYPE=Release
+cmake --build build/win -j
+
 mkdir -p installer/payload dist
 cp build/mod/libgnm.so installer/payload/libgnm.so
+cp build/win/gnm.dll installer/payload/gnm.dll
 (cd installer && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o ../dist/GiggerNilla.exe .)
 ls -l dist/GiggerNilla.exe

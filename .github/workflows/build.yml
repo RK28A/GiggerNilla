@@ -19,6 +19,7 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - run: command -v x86_64-w64-mingw32-g++ || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends g++-mingw-w64-x86-64)
       - run: ./build.sh
       - uses: actions/upload-artifact@v4
         with:

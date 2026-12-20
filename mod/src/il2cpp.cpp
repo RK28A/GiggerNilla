@@ -1,9 +1,14 @@
 #include "il2cpp.h"
 
 #include <cstring>
-#include <dlfcn.h>
 
 #include "log.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 namespace {
 
@@ -38,7 +43,11 @@ void (*mem_free)(void*);
 
 template <typename T>
 bool bind(void* handle, const char* symbol, T& out) {
+#ifdef _WIN32
+    out = reinterpret_cast<T>(reinterpret_cast<void*>(GetProcAddress(static_cast<HMODULE>(handle), symbol)));
+#else
     out = reinterpret_cast<T>(dlsym(handle, symbol));
+#endif
     if (!out) LOGE("symbole il2cpp manquant: %s", symbol);
     return out != nullptr;
 }

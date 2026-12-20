@@ -10,12 +10,16 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 const gamePackage = "com.playgilla.gilla"
 
 //go:embed payload/libgnm.so
 var payload []byte
+
+//go:embed payload/gnm.dll
+var payloadDLL []byte
 
 var (
 	stdin     = bufio.NewReader(os.Stdin)
@@ -290,8 +294,31 @@ func patchLocal(work, src, dst string) error {
 	return s.sign(dst)
 }
 
+func followLog(work string) error {
+	file := filepath.Join(work, "mod.log")
+	fmt.Println("logs du mod (Ctrl+C pour arreter)")
+	var offset int64
+	for {
+		if f, err := os.Open(file); err == nil {
+			if info, err := f.Stat(); err == nil && info.Size() < offset {
+				offset = 0
+			}
+			if _, err := f.Seek(offset, io.SeekStart); err == nil {
+				n, _ := io.Copy(os.Stdout, f)
+				offset += n
+			}
+			f.Close()
+		}
+		time.Sleep(500 * time.Millisecond)
+	}
+}
+
 func run(work string, args []string) error {
 	switch args[0] {
+	case "inject":
+		return inject(work)
+	case "pclogs":
+		return followLog(work)
 	case "install":
 		return install(work)
 	case "restore":
@@ -308,14 +335,19 @@ func run(work string, args []string) error {
 }
 
 func interactive(work string) {
+	if err := inject(work); err != nil {
+		fmt.Println(err)
+	}
 	for {
 		fmt.Println()
 		fmt.Println("GiggerNilla")
-		fmt.Println("  1  Installer ou mettre a jour le mod")
-		fmt.Println("  2  Restaurer le jeu d'origine")
-		fmt.Println("  3  Voir les logs du mod")
-		fmt.Println("  4  Quitter")
-		command := map[string]string{"1": "install", "2": "restore", "3": "logs"}[ask("> ")]
+		fmt.Println("  1  Injecter le mod dans le jeu (PC)")
+		fmt.Println("  2  Voir les logs du mod (PC)")
+		fmt.Println("  3  Casque : installer le mod dans l'APK")
+		fmt.Println("  4  Casque : restaurer le jeu d'origine")
+		fmt.Println("  5  Casque : voir les logs du mod")
+		fmt.Println("  6  Quitter")
+		command := map[string]string{"1": "inject", "2": "pclogs", "3": "install", "4": "restore", "5": "logs"}[ask("> ")]
 		if command == "" {
 			return
 		}
